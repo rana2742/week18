@@ -1,0 +1,30 @@
+name: Deploy Website to S3
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Get project code
+      - name: Get Code
+        uses: actions/checkout@v4
+
+      # Step 2: Configure AWS credentials
+      - name: Configure AWS
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-south-1
+
+      # Step 3: Upload website to S3
+      - name: Upload to S3
+        run: |
+          aws s3 sync . s3://${{ secrets.S3_BUCKET }}/ \
+            --exclude ".git/*" \
+            --exclude ".github/*"
